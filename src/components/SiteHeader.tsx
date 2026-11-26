@@ -8,9 +8,15 @@ const navLinks = [
   { label: "Alumni", href: "/alumni" },
 ] as const;
 
-export default function SiteHeader() {
+export interface SiteHeaderProps {
+  variant?: "solid" | "transparent";
+}
+
+export default function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
+  const isTransparent = variant === "transparent";
+
   return (
-    <header className="reference-header">
+    <header className={`reference-header${isTransparent ? " reference-header--transparent" : ""}`}>
       <Link className="reference-header__brand" href="/" aria-label="Ivey Tech Club home">
         <Image src={itcLogo} alt="Ivey Tech Club" width={92} height={44} priority />
       </Link>

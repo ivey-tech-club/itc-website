@@ -1,7 +1,6 @@
 import Image from "next/image";
 
 import itcLogo from "../assets/itc.png";
-import HalftoneImage from "./HalftoneImage";
 
 /*
  * The interactive FooterDial tuner is intentionally disabled while the final
@@ -103,10 +102,6 @@ export default function IveyFooter({ linkHomeSections = false }: IveyFooterProps
 					<a href="https://can01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.universe.com%2Fevents%2F2026-ivey-hbaa-clubs-week-tickets-7SZY4K&data=05%7C02%7Csli.hba2027%40ivey.ca%7C0e7d0fe22a3c42874da408df11fdc934%7C547040db185543209738e6878f6271fc%7C0%7C0%7C639249453968274775%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=W5N0JTftB3KML5u5zlUoaTbM%2BqEtgmOsnevd%2BJfu0gU%3D&reserved=0" target="_blank" rel="noopener noreferrer">Become a member <span aria-hidden="true">↗</span></a>
 					<a href="#top">Back to top ↑</a>
 				</div>
-			</div>
-
-			<div className="ivey-footer__art">
-				<HalftoneImage alt="A halftone image of the Ivey Business School building and reflection pool" />
 			</div>
 		</footer>
 	);

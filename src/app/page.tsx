@@ -5,7 +5,6 @@ import CompanyShowcase from "../components/CompanyShowcase";
 import ClubSnapshot from "../components/ClubSnapshot";
 import IveyFooter from "../components/IveyFooter";
 import ReferenceHero from "../components/ReferenceHero";
-import SiteHeader from "../components/SiteHeader";
 import btcPhoto from "../assets/breaking-into-tech-conference.webp";
 import sanFranciscoPhoto from "../assets/sf.png";
 import communityPhoto from "../assets/social2.png";
@@ -106,8 +105,6 @@ function EventCard({ event }: { event: (typeof events)[number] }) {
 export default function Home() {
   return (
     <div className="site-shell reference-shell">
-      <SiteHeader />
-
       <main id="top">
         <ReferenceHero />
         <ClubSnapshot />
