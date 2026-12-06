@@ -14,8 +14,8 @@ export default function AlumniLoading() {
         </section>
         <section className={styles.loadingExplorer} aria-hidden="true">
           <div className={styles.loadingExplorerHeader}>
-            <span>01 / ALUMNI NETWORK</span>
-            <span>Preparing the directory</span>
+            <span>01 / MARKET TRACKER</span>
+            <span>Preparing the market tracker</span>
           </div>
           <div className={styles.loadingGrid}>
             <div className={styles.loadingPanel}>

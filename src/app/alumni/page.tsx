@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import IveyFooter from "../../components/IveyFooter";
 import SiteHeader from "../../components/SiteHeader";
 import AlumniExplorer from "../../features/alumni/AlumniExplorer";
+import AlumniMarketTracker from "../../features/alumni/AlumniMarketTracker";
 import { loadAlumni } from "../../features/alumni/load-alumni";
+import { buildMarketDataset } from "../../features/alumni/market-data";
 import styles from "./AlumniPage.module.css";
 
 const AlumniCohorts = dynamic(() => import("../../features/alumni/AlumniCohorts"), {
@@ -27,6 +29,7 @@ export const metadata: Metadata = {
 
 export default async function AlumniPage() {
   const alumni = await loadAlumni();
+  const marketDataset = buildMarketDataset(alumni);
 
   return (
     <div className={`site-shell reference-shell ${styles.page}`}>
@@ -41,6 +44,7 @@ export default async function AlumniPage() {
         </section>
 
         {SHOW_ALUMNI_EXPLORER ? <AlumniExplorer alumni={alumni} /> : null}
+        <AlumniMarketTracker dataset={marketDataset} />
         <AlumniCohorts alumni={alumni} />
       </main>
 

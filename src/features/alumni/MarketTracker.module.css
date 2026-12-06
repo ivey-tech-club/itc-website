@@ -1,0 +1,623 @@
+.marketSection {
+  width: min(1420px, calc(100% - 56px));
+  margin: 0 auto;
+  padding: 20px 0 76px;
+  border-top: 1px solid rgba(24, 35, 29, 0.14);
+  color: #18231d;
+}
+
+.marketHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-top: 34px;
+  margin-bottom: 26px;
+}
+
+.sectionEyebrow {
+  margin: 0 0 12px;
+  color: #154d3c;
+  font: 600 11px/1.2 var(--font-montreal), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.marketHeader h2 {
+  margin: 0;
+  color: #154d3c;
+  font: 600 clamp(30px, 3.6vw, 52px)/0.98 var(--font-montreal), sans-serif;
+  letter-spacing: -0.055em;
+}
+
+.marketDisclaimer {
+  max-width: 480px;
+  margin: 0;
+  color: rgba(24, 35, 29, 0.64);
+  font: 400 12px/1.45 var(--font-geist-sans), sans-serif;
+  text-align: right;
+}
+
+.marketWorkspace {
+  display: grid;
+  grid-template-columns: minmax(340px, 0.88fr) minmax(0, 1.32fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.watchlistPanel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(24, 35, 29, 0.12);
+  background: #f8f9f2;
+}
+
+.watchlistHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(24, 35, 29, 0.12);
+  color: rgba(24, 35, 29, 0.62);
+  font: 600 10px/1.2 var(--font-montreal), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.watchlistList {
+  max-height: 672px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(21, 77, 60, 0.28) transparent;
+}
+
+.watchlistList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.watchlistList::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(21, 77, 60, 0.28);
+}
+
+.watchlistList li + li {
+  border-top: 1px solid rgba(24, 35, 29, 0.08);
+}
+
+.watchlistRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.watchlistRow:hover {
+  background: rgba(21, 77, 60, 0.05);
+}
+
+.watchlistRowSelected {
+  background: #fff;
+  box-shadow: inset 3px 0 0 #154d3c;
+}
+
+.watchlistRow:focus-visible {
+  outline: 2px solid #d97550;
+  outline-offset: -2px;
+}
+
+.watchlistIdentity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.watchlistLogo,
+.spotlightLogo {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(24, 35, 29, 0.14);
+  border-radius: 8px;
+  background: #fff;
+  color: #154d3c;
+  font: 700 10px/1 var(--font-montreal), sans-serif;
+}
+
+.watchlistLogo {
+  width: 34px;
+  height: 34px;
+}
+
+.spotlightLogo {
+  width: 44px;
+  height: 44px;
+  font-size: 12px;
+}
+
+.watchlistLogo img,
+.spotlightLogo img {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+}
+
+.watchlistCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.watchlistCopy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 13.5px/1.2 var(--font-geist-sans), sans-serif;
+  color: #18231d;
+}
+
+.watchlistCopy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(24, 35, 29, 0.58);
+  font: 400 11px/1.25 var(--font-geist-sans), sans-serif;
+}
+
+.watchlistSpark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sparkline {
+  display: block;
+  overflow: visible;
+}
+
+.sparklineEmpty {
+  display: inline-block;
+  width: 68px;
+  height: 24px;
+}
+
+.watchlistNumbers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 82px;
+  font-variant-numeric: tabular-nums;
+  transition: color 250ms ease;
+}
+
+.watchlistNumbers strong {
+  font: 600 13px/1.2 var(--font-geist-sans), sans-serif;
+  color: #18231d;
+}
+
+.watchlistNumbers span {
+  font: 600 11px/1.2 var(--font-geist-sans), sans-serif;
+}
+
+.watchlistNumbers .watchlistCap {
+  color: rgba(24, 35, 29, 0.52);
+  font: 400 10px/1.2 var(--font-geist-sans), sans-serif;
+}
+
+.tickUp strong {
+  color: #154d3c;
+}
+
+.tickDown strong {
+  color: #d97550;
+}
+
+.deltaPositive {
+  color: #154d3c;
+}
+
+.deltaNegative {
+  color: #d97550;
+}
+
+.spotlightPanel {
+  display: grid;
+  gap: 20px;
+  padding: 24px 26px 26px;
+  border: 1px solid rgba(24, 35, 29, 0.12);
+  background: #f8f9f2;
+}
+
+.spotlightTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(24, 35, 29, 0.1);
+}
+
+.spotlightIdentity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.spotlightIdentity h3 {
+  margin: 0;
+  color: #18231d;
+  font: 600 22px/1.1 var(--font-montreal), sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.spotlightMeta {
+  margin: 4px 0 0;
+  color: rgba(24, 35, 29, 0.62);
+  font: 400 12px/1.35 var(--font-geist-sans), sans-serif;
+}
+
+.statusPillLive,
+.statusPillPrivate {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font: 600 10px/1 var(--font-montreal), sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.statusPillLive {
+  border: 1px solid rgba(21, 77, 60, 0.24);
+  background: #e3efe7;
+  color: #154d3c;
+}
+
+.statusPillPrivate {
+  border: 1px solid rgba(217, 117, 80, 0.3);
+  background: #f7ece6;
+  color: #a94f2d;
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #154d3c;
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+.spotlightMetricsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.spotlightPrice {
+  margin: 0;
+  color: #18231d;
+  font: 600 clamp(30px, 3vw, 42px)/1 var(--font-montreal), sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.spotlightDeltaRow {
+  margin: 7px 0 0;
+  font: 500 13px/1.35 var(--font-geist-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.scrubTimestamp {
+  color: #154d3c;
+  font-weight: 600;
+}
+
+.timeframeLabel {
+  color: rgba(24, 35, 29, 0.56);
+}
+
+.milestoneNote {
+  color: rgba(24, 35, 29, 0.72);
+  font-weight: 400;
+}
+
+.spotlightSubMeta {
+  margin: 6px 0 0;
+  color: rgba(24, 35, 29, 0.58);
+  font: 400 11.5px/1.35 var(--font-geist-sans), sans-serif;
+}
+
+.timeframeGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(24, 35, 29, 0.14);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.timeframeGroup button {
+  min-width: 38px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(24, 35, 29, 0.64);
+  font: 600 10px/1 var(--font-montreal), sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.timeframeGroup button:hover {
+  color: #154d3c;
+}
+
+.timeframeGroup button[aria-pressed="true"] {
+  background: #154d3c;
+  color: #fff;
+}
+
+.timeframeGroup button:focus-visible {
+  outline: 2px solid #d97550;
+  outline-offset: 2px;
+}
+
+.chartFrame {
+  padding: 12px 12px 6px;
+  border: 1px solid rgba(24, 35, 29, 0.1);
+  background: #fff;
+  cursor: crosshair;
+}
+
+.chartFrameFocused {
+  outline: 2px solid #154d3c;
+  outline-offset: 2px;
+}
+
+.chartSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.axisLabel {
+  fill: rgba(24, 35, 29, 0.54);
+  font: 500 10.5px/1 var(--font-geist-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  border: 1px solid rgba(24, 35, 29, 0.1);
+  background: #fff;
+  color: rgba(24, 35, 29, 0.6);
+  font-size: 13px;
+}
+
+.placementsBlock {
+  padding-top: 18px;
+  border-top: 1px solid rgba(24, 35, 29, 0.1);
+}
+
+.placementsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.placementsHeader h4 {
+  margin: 0;
+  color: #154d3c;
+  font: 600 14px/1.2 var(--font-montreal), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.placementsHeader span {
+  color: rgba(24, 35, 29, 0.54);
+  font: 500 10.5px/1.2 var(--font-montreal), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.placementsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alumCard {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(24, 35, 29, 0.1);
+  background: #fff;
+  color: #18231d;
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+a.alumCard:hover {
+  border-color: rgba(21, 77, 60, 0.45);
+  background: #fcfffc;
+}
+
+a.alumCard:hover strong {
+  color: #154d3c;
+}
+
+.alumCard:focus-visible {
+  outline: 2px solid #d97550;
+  outline-offset: 2px;
+}
+
+.alumAvatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border: 1px solid rgba(21, 77, 60, 0.16);
+  border-radius: 50%;
+  background: #d7e3dd;
+  color: #154d3c;
+  font: 600 11px/1 var(--font-montreal), sans-serif;
+}
+
+.alumAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alumCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.alumTopLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.alumTopLine strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 13px/1.2 var(--font-geist-sans), sans-serif;
+}
+
+.alumCohort {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eef4ef;
+  color: #154d3c;
+  font: 600 10px/1.2 var(--font-montreal), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.alumRole {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(24, 35, 29, 0.62);
+  font: 400 11.5px/1.25 var(--font-geist-sans), sans-serif;
+}
+
+@media (max-width: 980px) {
+  .marketSection {
+    width: min(900px, calc(100% - 40px));
+  }
+
+  .marketHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .marketDisclaimer {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .marketWorkspace {
+    grid-template-columns: 1fr;
+  }
+
+  .watchlistList {
+    max-height: 360px;
+  }
+}
+
+@media (max-width: 620px) {
+  .marketSection {
+    width: calc(100% - 24px);
+    padding: 16px 0 56px;
+  }
+
+  .marketHeader h2 {
+    font-size: 32px;
+  }
+
+  .watchlistRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 11px 12px;
+  }
+
+  .watchlistSpark {
+    display: none;
+  }
+
+  .spotlightPanel {
+    padding: 18px 16px 20px;
+  }
+
+  .spotlightTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .placementsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveDot {
+    animation: none;
+  }
+
+  .watchlistRow,
+  .watchlistNumbers,
+  .timeframeGroup button,
+  .alumCard {
+    transition: none;
+  }
+}
