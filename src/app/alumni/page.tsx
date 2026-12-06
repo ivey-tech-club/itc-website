@@ -7,6 +7,15 @@ import AlumniExplorer from "../../features/alumni/AlumniExplorer";
 import { loadAlumni } from "../../features/alumni/load-alumni";
 import styles from "./AlumniPage.module.css";
 
+const AlumniGlobe = dynamic(() => import("../../features/alumni/globe/AlumniGlobe"), {
+  ssr: false,
+  loading: () => (
+    <section className={styles.loadingPanel} aria-hidden="true" style={{ minHeight: "480px", display: "grid", placeItems: "center" }}>
+      <p style={{ color: "rgba(21, 77, 60, 0.7)", fontWeight: 600 }}>Loading 3D Alumni Globe…</p>
+    </section>
+  ),
+});
+
 const AlumniCohorts = dynamic(() => import("../../features/alumni/AlumniCohorts"), {
   loading: () => (
     <section className={styles.cohortsLoading} aria-hidden="true">
@@ -38,6 +47,10 @@ export default async function AlumniPage() {
             <h1 id="alumni-title">The network keeps growing after Ivey.</h1>
             <p>See where former ITC members work, what they build, and how each year of the club connects to a wider technology community.</p>
           </div>
+        </section>
+
+        <section className={styles.globeContainer}>
+          <AlumniGlobe alumni={alumni} />
         </section>
 
         {SHOW_ALUMNI_EXPLORER ? <AlumniExplorer alumni={alumni} /> : null}

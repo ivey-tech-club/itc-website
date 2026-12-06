@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildGlobeData,
   buildLocationClusters,
   classifyCareerTrack,
   consolidateAlumni,
@@ -13,6 +14,7 @@ import {
   getOutsideNorthAmericaProfiles,
   indexClustersByAlumniId,
   isLocationListed,
+  IVEY_CAMPUS_COORDINATES,
   mergeMapClusters,
   parseAlumniCsv,
   safeLinkedInUrl,
@@ -264,5 +266,65 @@ describe("safeLinkedInUrl", () => {
     expect(safeLinkedInUrl("https://linkedin.example.com/in/alice")).toBe("");
     expect(safeLinkedInUrl("javascript:alert(1)")).toBe("");
     expect(safeLinkedInUrl("not a url")).toBe("");
+  });
+});
+
+describe("buildGlobeData", () => {
+  it("groups arcs and global points by state/region, combining nearby cities cleanly", () => {
+    const records = parseAlumniCsv(`FirstName,LastName,Role,Year on ITC,Company,Job Position,City,State/Province,GradYear,LinkedIn
+Alice,Chen,Exec,2020-2021,Acme,Product Manager,San Francisco,CA,2022,https://www.linkedin.com/in/alice
+Bob,Smith,Exec,2020-2021,Google,Engineer,San Francisco,CA,2022,https://www.linkedin.com/in/bob
+Cem,Torun,Exec,2020-2021,Commure,Director,Mountain View,CA,2022,https://www.linkedin.com/in/cem
+Donna,Xue,Exec,2021-2022,Microsoft,Product Manager,Seattle,WA,2022,https://www.linkedin.com/in/donna
+Lucille,Xiong,Exec,2020-2021,Microsoft,Product Manager II,Redmond,WA,2021,https://www.linkedin.com/in/lucille
+Sam,Zhang,Exec,2021-2022,Microsoft,Product Manager,Redmond,WA,2023,https://www.linkedin.com/in/sam
+Katherine,Tang,Exec,2018-2019,Lightrock,Investor,Nairobi County,Kenya,2022,https://www.linkedin.com/in/katherine
+`);
+    const profiles = consolidateAlumni(records);
+    const globeData = buildGlobeData(profiles);
+
+    expect(globeData.origin).toEqual(IVEY_CAMPUS_COORDINATES);
+    expect(globeData.clusters).toHaveLength(3);
+
+    const caCluster = globeData.clusters.find((c) => c.key === "ca");
+    const waCluster = globeData.clusters.find((c) => c.key === "wa");
+    const kenyaCluster = globeData.clusters.find((c) => c.key === "kenya");
+
+    expect(caCluster).toMatchObject({
+      key: "ca",
+      label: "California",
+      count: 3,
+      locations: ["San Francisco, CA", "Mountain View, CA"],
+      coordinates: [-122.4194, 37.7749],
+    });
+    expect(waCluster).toMatchObject({
+      key: "wa",
+      label: "Washington",
+      count: 3,
+      locations: ["Redmond, WA", "Seattle, WA"],
+      coordinates: [-122.1215, 47.674],
+    });
+    expect(kenyaCluster).toMatchObject({
+      key: "kenya",
+      label: "Kenya",
+      count: 1,
+      locations: ["Nairobi County, Kenya"],
+    });
+
+    expect(globeData.arcs).toHaveLength(3);
+    const caArc = globeData.arcs.find((a) => a.cityKey === "ca");
+    const kenyaArc = globeData.arcs.find((a) => a.cityKey === "kenya");
+
+    expect(caArc).toBeDefined();
+    expect(caArc?.cityLabel).toBe("California");
+    expect(caArc?.startLat).toBe(IVEY_CAMPUS_COORDINATES.lat);
+    expect(caArc?.startLng).toBe(IVEY_CAMPUS_COORDINATES.lng);
+    expect(caArc?.strokeWidth).toBeGreaterThan(kenyaArc!.strokeWidth);
+
+    // Points include origin + 3 state/region hubs = 4 points
+    expect(globeData.points).toHaveLength(4);
+    const originPoint = globeData.points.find((p) => p.key === "ivey-campus");
+    expect(originPoint).toBeDefined();
+    expect(originPoint?.color).toBe("#d97550");
   });
 });

@@ -1,0 +1,382 @@
+.globeRegion {
+  position: relative;
+  width: 100%;
+  height: 640px;
+  min-height: 520px;
+  background:
+    radial-gradient(
+      ellipse 52% 52% at 50% 50%,
+      #d8d9d3 0%,
+      #d8d9d3 52%,
+      rgba(216, 217, 211, 0.72) 72%,
+      rgba(216, 217, 211, 0.24) 86%,
+      #ffffff 98%
+    ),
+    #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.globeCanvasContainer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.globeCanvasContainer:active {
+  cursor: grabbing;
+}
+
+/* Overlay controls (top corners) */
+.controlsOverlay {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.globeLegend {
+  pointer-events: auto;
+  background: rgba(15, 59, 45, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(217, 232, 221, 0.18);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legendTitle {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a9c7b1;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d9e8dd;
+}
+
+.legendDotIvey {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d97550;
+  box-shadow: 0 0 8px #d97550;
+}
+
+.legendDotDest {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d9e8dd;
+  box-shadow: 0 0 6px rgba(217, 232, 221, 0.6);
+}
+
+.legendArc {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #d97550, #d9e8dd);
+}
+
+.controlsRight {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.controlButton {
+  background: rgba(15, 59, 45, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(217, 232, 221, 0.22);
+  color: #d9e8dd;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.controlButton:hover {
+  background: #154d3c;
+  color: #fff;
+  border-color: #d97550;
+}
+
+.controlButtonActive {
+  background: #154d3c;
+  color: #fff;
+  border-color: #d9e8dd;
+}
+
+/* Minimal card following cursor on hover, locked to hub when clicked */
+.trackingCard {
+  position: absolute;
+  z-index: 20;
+  width: 232px;
+  max-width: calc(100vw - 32px);
+  background: rgba(15, 59, 45, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(217, 232, 221, 0.25);
+  border-radius: 12px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(217, 232, 221, 0.08);
+  color: #fff;
+  padding: 12px 14px;
+  transform: translate(16px, 14px);
+  will-change: left, top, transform;
+}
+
+.trackingCardHover {
+  pointer-events: none;
+}
+
+.trackingCardPinned {
+  pointer-events: auto;
+}
+
+.trackingCardFlipX {
+  transform: translate(calc(-100% - 16px), 14px);
+}
+
+.trackingCardFlipY {
+  transform: translate(16px, calc(-100% - 12px));
+}
+
+.trackingCardFlipX.trackingCardFlipY {
+  transform: translate(calc(-100% - 16px), calc(-100% - 12px));
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cardHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cardCityTitle {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.cardCitySubtitle {
+  font-size: 11px;
+  color: #a9c7b1;
+  margin: 2px 0 0;
+  line-height: 1.25;
+}
+
+.cardBadge {
+  background: rgba(217, 117, 80, 0.25);
+  border: 1px solid rgba(217, 117, 80, 0.55);
+  color: #f7a080;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cardCloseBtn {
+  background: transparent;
+  border: none;
+  color: rgba(217, 232, 221, 0.65);
+  font-size: 17px;
+  line-height: 1;
+  padding: 1px 4px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.cardCloseBtn:hover {
+  color: #fff;
+}
+
+.namesBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 232, 221, 0.28) transparent;
+}
+
+.namesBody::-webkit-scrollbar {
+  width: 4px;
+}
+
+.namesBody::-webkit-scrollbar-thumb {
+  background: rgba(217, 232, 221, 0.28);
+  border-radius: 4px;
+}
+
+.cityGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cityGroupHeading {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a9c7b1;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(217, 232, 221, 0.14);
+}
+
+.namesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nameItem {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loadingSpinner {
+  color: #d9e8dd;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Quick jump bar for hubs */
+.hubsBottomBar {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  pointer-events: auto;
+  z-index: 10;
+  padding: 6px 12px;
+  background: rgba(15, 59, 45, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 232, 221, 0.2);
+  border-radius: 999px;
+  scrollbar-width: none;
+}
+
+.hubsBottomBar::-webkit-scrollbar {
+  display: none;
+}
+
+.hubsBarLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a9c7b1;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+.hubPill {
+  background: rgba(217, 232, 221, 0.1);
+  border: 1px solid rgba(217, 232, 221, 0.2);
+  color: #d9e8dd;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hubPill:hover {
+  background: rgba(217, 232, 221, 0.22);
+  color: #fff;
+  border-color: #d97550;
+}
+
+.hubPillActive {
+  background: #d97550;
+  border-color: #d97550;
+  color: #fff;
+  font-weight: 700;
+}
+
+.hubCount {
+  font-size: 10px;
+  opacity: 0.85;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .globeRegion {
+    height: 480px;
+  }
+
+  .trackingCard {
+    width: 260px;
+    padding: 10px;
+  }
+
+  .globeLegend {
+    display: none;
+  }
+}

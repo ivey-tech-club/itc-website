@@ -394,7 +394,10 @@ export function getOutsideNorthAmericaProfiles(alumni: readonly AlumniProfile[])
   });
 }
 
-export function buildLocationClusters(alumni: readonly AlumniProfile[]): LocationCluster[] {
+export function buildLocationClusters(
+  alumni: readonly AlumniProfile[],
+  options?: { global?: boolean },
+): LocationCluster[] {
   type Draft = {
     key: string;
     label: string;
@@ -405,10 +408,11 @@ export function buildLocationClusters(alumni: readonly AlumniProfile[]): Locatio
   };
 
   const drafts = new Map<string, Draft>();
+  const isGlobal = options?.global ?? false;
 
   for (const profile of alumni) {
     const { coordinates, clusterKey: key } = getCachedProfileFields(profile);
-    if (!coordinates || !isInsideNorthAmerica(coordinates) || !key) continue;
+    if (!coordinates || (!isGlobal && !isInsideNorthAmerica(coordinates)) || !key) continue;
 
     const member: LocationClusterMember = {
       id: profile.id,
@@ -464,6 +468,44 @@ const MAP_METRO_GROUPS = [
   },
 ] as const;
 
+/** Merge a list of location clusters into one combined cluster anchored on a primary city. */
+function combineLocationClusters({
+  key,
+  label,
+  groupedClusters,
+  anchorCluster = groupedClusters[0],
+  sortLocations = true,
+}: {
+  key: string;
+  label: string;
+  groupedClusters: readonly LocationCluster[];
+  anchorCluster?: LocationCluster;
+  sortLocations?: boolean;
+}): LocationCluster {
+  const companies = Array.from(
+    new Set(groupedClusters.flatMap((candidate) => candidate.companies)),
+  ).sort((left, right) => left.localeCompare(right));
+  const rawLocations = Array.from(
+    new Set(groupedClusters.map((candidate) => candidate.label)),
+  );
+  const locations = sortLocations
+    ? rawLocations.sort((left, right) => left.localeCompare(right))
+    : rawLocations;
+
+  return {
+    key,
+    label,
+    // Keep the visual marker on a real source city instead of placing it at
+    // an invented midpoint between nearby metro locations.
+    coordinates: anchorCluster.coordinates,
+    count: groupedClusters.reduce((total, candidate) => total + candidate.count, 0),
+    alumniIds: groupedClusters.flatMap((candidate) => candidate.alumniIds),
+    companies,
+    members: groupedClusters.flatMap((candidate) => candidate.members),
+    locations,
+  };
+}
+
 /**
  * Combine only locations that are visually indistinguishable at the default map
  * scale. The underlying directory still retains each person's source city.
@@ -493,25 +535,15 @@ export function mergeMapClusters(clusters: readonly LocationCluster[]): Location
     const anchorCluster =
       groupedClusters.find((candidate) => candidate.key === group.anchorKey) ??
       groupedClusters[0];
-    const companies = Array.from(
-      new Set(groupedClusters.flatMap((candidate) => candidate.companies)),
-    ).sort((left, right) => left.localeCompare(right));
-    const locations = Array.from(
-      new Set(groupedClusters.map((candidate) => candidate.label)),
-    ).sort((left, right) => left.localeCompare(right));
 
-    merged.push({
-      key: group.key,
-      label: group.label,
-      // Keep the visual marker on a real source city instead of placing it at
-      // an invented midpoint between nearby metro locations.
-      coordinates: anchorCluster.coordinates,
-      count: groupedClusters.reduce((total, candidate) => total + candidate.count, 0),
-      alumniIds: groupedClusters.flatMap((candidate) => candidate.alumniIds),
-      companies,
-      members: groupedClusters.flatMap((candidate) => candidate.members),
-      locations,
-    });
+    merged.push(
+      combineLocationClusters({
+        key: group.key,
+        label: group.label,
+        groupedClusters,
+        anchorCluster,
+      }),
+    );
   }
 
   return merged.sort(
@@ -579,4 +611,133 @@ export function safeLinkedInUrl(value: string) {
   } catch {
     return "";
   }
+}
+
+export const IVEY_CAMPUS_COORDINATES = {
+  lat: 43.0096,
+  lng: -81.2737,
+  label: "Ivey Business School",
+  city: "London",
+  state: "ON",
+} as const;
+
+export interface GlobeArcData {
+  startLat: number;
+  startLng: number;
+  endLat: number;
+  endLng: number;
+  cityKey: string;
+  cityLabel: string;
+  alumniCount: number;
+  strokeWidth: number;
+  companies: string[];
+  members: LocationClusterMember[];
+  coordinates: [number, number];
+}
+
+export interface GlobePointData {
+  lat: number;
+  lng: number;
+  size: number;
+  color: string;
+  key: string;
+  label: string;
+  count: number;
+  companies: string[];
+  members: LocationClusterMember[];
+}
+
+/**
+ * Group mapped global alumni clusters by state, province, or region so nearby
+ * cities share one globe arc and hub marker while retaining source cities.
+ */
+function buildGlobeStateClusters(alumni: readonly AlumniProfile[]): LocationCluster[] {
+  const cityClusters = buildLocationClusters(alumni, { global: true });
+  const alumniById = new Map(alumni.map((profile) => [profile.id, profile]));
+  const groupsByState = new Map<string, { rawState: string; clusters: LocationCluster[] }>();
+
+  for (const cluster of cityClusters) {
+    const firstProfile = alumniById.get(cluster.alumniIds[0]);
+    const regionCode = firstProfile ? normalizeRegionCode(firstProfile.state) : "";
+    const stateKey = regionCode || cluster.key;
+    const rawState = firstProfile ? normalizeText(firstProfile.state) : "";
+    const existing = groupsByState.get(stateKey);
+
+    if (existing) {
+      existing.clusters.push(cluster);
+    } else {
+      groupsByState.set(stateKey, { rawState, clusters: [cluster] });
+    }
+  }
+
+  return Array.from(groupsByState.entries())
+    .map(([stateKey, { rawState, clusters }]) => {
+      const label = REGION_LABELS[stateKey] ?? (rawState || clusters[0].label);
+      return combineLocationClusters({
+        key: stateKey,
+        label,
+        groupedClusters: clusters,
+        anchorCluster: clusters[0],
+        sortLocations: false,
+      });
+    })
+    .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label));
+}
+
+export function buildGlobeData(alumni: readonly AlumniProfile[]) {
+  const clusters = buildGlobeStateClusters(alumni);
+
+  const arcs: GlobeArcData[] = clusters.map((cluster) => {
+    const [endLng, endLat] = cluster.coordinates;
+    const strokeWidth = Math.min(2.5, 0.45 + Math.sqrt(cluster.count) * 0.4);
+
+    return {
+      startLat: IVEY_CAMPUS_COORDINATES.lat,
+      startLng: IVEY_CAMPUS_COORDINATES.lng,
+      endLat,
+      endLng,
+      cityKey: cluster.key,
+      cityLabel: cluster.label,
+      alumniCount: cluster.count,
+      strokeWidth,
+      companies: cluster.companies,
+      members: cluster.members,
+      coordinates: cluster.coordinates,
+    };
+  });
+
+  const points: GlobePointData[] = [
+    {
+      lat: IVEY_CAMPUS_COORDINATES.lat,
+      lng: IVEY_CAMPUS_COORDINATES.lng,
+      size: 0.9,
+      color: "#d97550",
+      key: "ivey-campus",
+      label: IVEY_CAMPUS_COORDINATES.label,
+      count: 0,
+      companies: [],
+      members: [],
+    },
+    ...clusters.map((cluster) => {
+      const [lng, lat] = cluster.coordinates;
+      return {
+        lat,
+        lng,
+        size: Math.min(1.4, 0.45 + Math.sqrt(cluster.count) * 0.22),
+        color: "#d9e8dd",
+        key: cluster.key,
+        label: cluster.label,
+        count: cluster.count,
+        companies: cluster.companies,
+        members: cluster.members,
+      };
+    }),
+  ];
+
+  return {
+    origin: IVEY_CAMPUS_COORDINATES,
+    clusters,
+    arcs,
+    points,
+  };
 }
